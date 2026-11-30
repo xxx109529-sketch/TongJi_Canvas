@@ -1,0 +1,41 @@
+name: Build iOS Unsigned IPA
+
+on:
+  push:
+    branches: ["main", "master"]
+  workflow_dispatch:
+
+jobs:
+  build-ipa:
+    runs-on: macos-26
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check Xcode version
+        run: xcodebuild -version
+
+      - name: Build unsigned app
+        run: |
+          xcodebuild \
+            -project ios/TongJiCanvas.xcodeproj \
+            -scheme TongJiCanvas-Unsigned \
+            -configuration Unsigned \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            clean build
+
+      - name: Package IPA for Sideloadly
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Unsigned-iphoneos/TongJiCanvas.app Payload/
+          zip -qry TongJiCanvas-Unsigned.ipa Payload
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TongJiCanvas-Unsigned-IPA
+          path: TongJiCanvas-Unsigned.ipa
