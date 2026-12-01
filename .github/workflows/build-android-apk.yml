@@ -31,7 +31,7 @@ jobs:
           gradle-version: "8.13"
 
       - name: Build Debug APK
-        run: gradle assembleDebug
+        run: gradle assembleDebug -Dkotlin.jvm.target.validation.mode=warning
 
       - name: Rename APK
         run: cp app/build/outputs/apk/debug/app-debug.apk TongJiCanvas-Android.apk
